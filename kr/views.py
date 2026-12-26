@@ -23,7 +23,7 @@ FORMATS = {
                 "posture": "your diplomatic stance", "messages": [], "standing_orders": {}, "memory": "", "reasoning": ""},
     "open": {"messages": [], "standing_orders": {}, "memory": "", "reasoning": ""},
     "reply": {"messages": [], "memory": ""},
-    "action": {"abandon_goal": False, "new_goal": None, "goal_target": None, "spend_xp": [], "action": {"type": "pass"},
+    "action": {"abandon_goal": False, "new_goal": None, "goal_target": None, "spend_xp": [], "wealth_of_worlds_spend": 0, "action": {"type": "pass"},
                "messages": [], "standing_orders": {}, "memory": "", "reasoning": ""},
 }
 EXAMPLES = """Message: {"to": ["faction-id"] or "public", "type": "offer|counter|acceptance|threat|information", "text": "...", "reply_wanted": true}
