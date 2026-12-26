@@ -48,11 +48,11 @@ def main(argv=None):
         elif args.cmd == "commit":
             print(flow.commit(game))
         elif args.what == "state":
-            print(json.dumps({k: v for k, v in game.state.items() if k not in ("reasoning", "dice")}, indent=1, ensure_ascii=False))
+            print(json.dumps(views.coordinator_state(game), indent=1, ensure_ascii=False))
         elif args.what == "events":
             print("\n".join(f"{e['id']} [{', '.join(e['to'])}] {e['text']}" for e in game.state["events"]) or "none")
         elif args.what == "messages":
-            print("\n".join(f"{m['id']} T{m['turn']} {m['from']} > {', '.join(m['to'])}: {m['text']}" for m in game.state["messages"]) or "none")
+            print("\n".join(f"{m['id']} T{m['turn']} {m['from']} > {', '.join(m['to'])}: {m['text']}" for m in views.recent_messages(game)) or "none")
         else:
             print(views.status(game))
     except RuleError as exc:

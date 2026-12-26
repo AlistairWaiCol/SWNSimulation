@@ -117,6 +117,20 @@ def briefing(game, fid, phase):
     return "\n".join(out)
 
 
+def recent_messages(game):
+    """This turn and the three before. Older ones stay in the records."""
+    return [m for m in game.state["messages"] if m["turn"] >= game.state["turn"] - 3]
+
+
+def coordinator_state(game):
+    """The state without the histories that grow every turn (rulings are all in RULINGS.md)."""
+    s = {k: v for k, v in game.state.items() if k not in ("reasoning", "dice")}
+    s["messages"] = recent_messages(game)
+    s["rulings"] = [r for r in s["rulings"] if r["turn"] == s["turn"]]
+    s["factions"] = {f: {k: v for k, v in d.items() if k != "log"} for f, d in s["factions"].items()}
+    return s
+
+
 def private_strings(game, fid):
     """Text that must never appear in anyone else's briefing."""
     f = game.faction(fid)
