@@ -64,6 +64,7 @@ def main():
     parser.add_argument("--turn-zero", action="store_true")
     parser.add_argument("--model")
     args = parser.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # summaries use characters cp1252 lacks
     if halted():
         sys.exit("Halted earlier. Read runtime/HALT.txt, then remove it and runtime/pending.json yourself.")
     version = subprocess.run([EXE, "--version"], capture_output=True, text=True).stdout
