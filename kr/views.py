@@ -85,7 +85,7 @@ def briefing(game, fid, phase):
     out += ["Known assets of others:"]
     out += [f"- {a['owner']}: " + asset_line(game, a, False)[2:] for a in s["assets"] if a["owner"] != fid and not a["stealthed"]]
     out += ["Systems (code name, tech level, government):"]
-    out += ["; ".join(f"{c} {v['name']} TL{v['tl']} {v['government'] or ('independent' if v['inhabited'] else 'uninhabited')}"
+    out += ["; ".join(f"{c} {v['name']} TL{v['tl']} {v['government'] or ('independent' if v['inhabited'] else 'uninhabited or undeveloped')}"
                       for c, v in s["systems"].items())]
     out += ["News:"] + [f"- turn {n['turn']}: {n['text']}" for n in s["news"][-25:] if fid in n["to"] or "all" in n["to"]]
     out += ["", "## Your intelligence"] + [f"- turn {i['turn']}: {i['text']} (source: {i['source']}; reliability: {i['reliability']})"
