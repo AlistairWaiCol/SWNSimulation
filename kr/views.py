@@ -38,12 +38,14 @@ Actions: {"type":"attack","attacks":[{"system":"C5","target":"faction-id","attac
    {"asset":"id","kind":"special","describe":"what you want it to do"}]}"""
 
 
-def asset_line(game, a, private):
+def asset_line(game, a, private, acting=False):
     info = game.catalogue.get(a["name"], {})
     line = f"- {a['id']} {a['name']} at {a['system']} ({game.system(a['system'])['name']})"
     if not private:
         return line
     flags = [k for k in ("stealthed", "inactive", "disabled", "unpaid", "blocked") if a[k]]
+    if acting and "inactive" in flags:
+        flags.remove("inactive")  # it becomes usable before this action resolves
     attack = info.get("attack")
     text = f", HP {a['hp']}/{a['max_hp']}"
     if attack:
@@ -78,7 +80,11 @@ def briefing(game, fid, phase):
         out.append(f"You are moving your homeworld: {me['moving']}. You cannot act.")
     if me.get("seizing"):
         out.append(f"You are seizing {me['seizing']['system']}. Your only action is seize (or set abandon_seizure true).")
-    out += ["", "### Your assets"] + [asset_line(game, a, True) for a in game.assets(fid)]
+    if phase == "action" and not me.get("moving"):
+        out.append(f"Before your action resolves, income of {income(me)} is added and then any upkeep is taken, so you "
+                   f"can plan to spend {me['faccreds'] + income(me)} less upkeep. Assets gained last turn are usable now. "
+                   "(Abandoning a goal forfeits this income.)")
+    out += ["", "### Your assets"] + [asset_line(game, a, True, phase == "action") for a in game.assets(fid)]
     out += ["", "## Public knowledge"]
     out += [f"- {f}: {game.faction(f)['name']}, homeworld {game.faction(f)['homeworld']}, tags "
             f"{', '.join(game.faction(f)['tags']) or 'none'}" for f in others]

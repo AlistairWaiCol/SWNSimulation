@@ -99,6 +99,15 @@ class Turns(Base):
         self.assertEqual([m["to"] for m in g.state["messages"]], [["blue", "green"]] * 2)
 
 
+    def test_action_briefing_shows_money_and_usable_assets_as_they_will_be(self):
+        g = self.at_turn_one()
+        g.new_asset("red", "Harvesters", "A1")
+        text = views.briefing(g, "red", "action")
+        self.assertIn("you can plan to spend 2 less upkeep", text)
+        self.assertNotIn("[inactive]", text)
+        self.assertIn("[inactive]", views.briefing(g, "red", "open"))
+
+
 class Boundaries(Base):
     def test_briefings_hold_only_the_factions_own_secrets(self):
         g = self.game(("red", "blue", "green"))
