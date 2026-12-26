@@ -147,11 +147,8 @@ class Actions(Base):
         spears = next(a for a in g.assets("red") if a["name"] == "Spears")
         g.faction("blue")["standing_orders"]["base_absorbs"] = "always"
         full = g.faction("blue")["hp"]
-        for _ in range(12):
-            combat.attack(g, "red", "A1", "blue", [spears["id"]]) if spears in g.state["assets"] else None
-            spears["hp"] = 4
-            if g.faction("blue")["hp"] < full:
-                break
+        g.faction("red")["force"] = 20  # beats any defence roll, so the dice cannot decide the test
+        combat.attack(g, "red", "A1", "blue", [spears["id"]])
         self.assertLess(g.faction("blue")["hp"], full)
         self.assertEqual(g.base("blue", "A1")["hp"], g.faction("blue")["hp"])
 
