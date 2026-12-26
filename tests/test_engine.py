@@ -93,6 +93,12 @@ class Turns(Base):
         self.assertEqual(flow.step(g)[2], "action")
 
 
+    def test_public_is_accepted_alone_or_in_a_list(self):
+        g = self.at_turn_one(("red", "blue", "green"))
+        flow.send(g, "red", [{"to": "public", "text": "a"}, {"to": ["public"], "text": "b"}])
+        self.assertEqual([m["to"] for m in g.state["messages"]], [["blue", "green"]] * 2)
+
+
 class Boundaries(Base):
     def test_briefings_hold_only_the_factions_own_secrets(self):
         g = self.game(("red", "blue", "green"))

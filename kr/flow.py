@@ -138,7 +138,9 @@ def parse_reply(text):
 def send(game, fid, messages):
     for m in messages or []:
         to = m.get("to")
-        to = [f for f in game.living() if f != fid] if to == "public" else to if isinstance(to, list) else [to]
+        to = to if isinstance(to, list) else [to]
+        if "public" in to:  # accepted alone or inside a list
+            to = [f for f in game.living() if f != fid] + [t for t in to if t == "referee"]
         if not to or any(t != "referee" and (t not in game.state["factions"] or t == fid) for t in to):
             raise RuleError("A message needs 'to': faction ids, \"referee\" or \"public\".")
         text = str(m.get("text", ""))[:2000]
