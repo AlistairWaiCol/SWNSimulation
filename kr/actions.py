@@ -144,7 +144,7 @@ def expand(game, fid, order):
         orders = game.faction(rival)["standing_orders"]
         if theirs < total or not orders.get("attack_new_bases", False):
             continue
-        attackers = [a["id"] for a in game.assets(rival, system) if a["name"] != "Informers" and combat.usable(a)
+        attackers = [a["id"] for a in game.assets(rival, system, bases=False) if a["name"] != "Informers" and combat.usable(a)
                      and game.info(a["name"])["attack"]]
         if attackers and game.base(fid, system):
             contested = True

@@ -60,6 +60,21 @@ class Order(Base):
         self.assertEqual(red["goal"]["name"], "Wealth of Worlds")
 
 
+class NewBase(Base):
+    def test_rival_with_its_own_base_can_still_attack_a_new_one(self):
+        g = self.at_turn_one()
+        red, blue = g.faction("red"), g.faction("blue")
+        red.update(faccreds=20, goal=None)
+        blue["cunning"] = 30  # always wins the contest roll
+        blue["standing_orders"]["attack_new_bases"] = True
+        for a in g.assets("red") + g.assets("blue"):
+            if a["name"] != "Base of Influence":
+                a["system"] = "A2"
+        actions.new_base(g, "blue", "A2", 3)["inactive"] = False
+        actions.expand(g, "red", {"system": "A2", "hp": 3})
+        self.assertIn("Free attack", json.dumps(g.state))
+
+
 class Turns(Base):
     def test_turn_zero_commits_declarations_without_actions(self):
         g = self.game()
