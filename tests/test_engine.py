@@ -51,6 +51,15 @@ class Contest(Base):
         self.assertEqual(g.faction("red")["strategy"], "Seize the prize.")
 
 
+class Order(Base):
+    def test_xp_is_spent_before_a_new_goal_is_checked(self):
+        g = self.at_turn_one()
+        red = g.faction("red")
+        red.update(goal=None, xp=4, worlds_wealth=red["wealth"])
+        actions.start_of_turn(g, "red", {"spend_xp": ["wealth"], "new_goal": "Wealth of Worlds"})
+        self.assertEqual(red["goal"]["name"], "Wealth of Worlds")
+
+
 class Turns(Base):
     def test_turn_zero_commits_declarations_without_actions(self):
         g = self.game()

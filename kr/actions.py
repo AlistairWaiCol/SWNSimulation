@@ -405,8 +405,6 @@ def start_of_turn(game, fid, reply):
     if reply.get("abandon_goal") and faction.get("goal"):
         faction["goal"], may_act = None, False
         game.event(fid, "goal", "Goal abandoned: this turn's income and action are lost.", [fid])
-    if reply.get("new_goal"):
-        combat.adopt_goal(game, fid, reply["new_goal"], reply.get("goal_target"))
     for rating in reply.get("spend_xp", []):
         if rating not in ATTRS or faction[rating] >= 8:
             raise RuleError("spend_xp lists ratings below 8: force, cunning or wealth.")
@@ -416,6 +414,9 @@ def start_of_turn(game, fid, reply):
         faction["xp"] -= cost
         faction[rating] += 1
         game.event(fid, "xp", f"{rating} raised to {faction[rating]}.", [fid])
+    # After XP, so a rating raised this turn counts (Wealth of Worlds needs a higher Wealth to be taken again).
+    if reply.get("new_goal"):
+        combat.adopt_goal(game, fid, reply["new_goal"], reply.get("goal_target"))
     if may_act:
         party = sum(1 for a in game.assets(fid) if a["name"] == "Party Machine" and combat.usable(a))
         faction["faccreds"] += income(faction) + party
