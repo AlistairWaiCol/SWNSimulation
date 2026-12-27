@@ -41,3 +41,5 @@ with the Read, Grep and Glob tools; the only shell commands allowed are `python 
   another faction's plans, private messages or hidden assets without an in-world way of learning them.
 - Diplomacy has no quota. Only if a thread has become repetitive: first send a neutral nudge by `kr news` to the
   participants; if it goes on, `kr park MESSAGE_ID "reason"`.
+- If `07 - Records/endgame.json` exists, a winner-takes-all contest is on and its notice is public. You do not know
+  when it ends; never guess or hint at it to anyone. Holding the prize world changes no rule.

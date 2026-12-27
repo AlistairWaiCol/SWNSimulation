@@ -66,6 +66,7 @@ def dossier(game, fid):
 def briefing(game, fid, phase):
     s, me = game.state, game.faction(fid)
     others = [f for f in game.living() if f != fid]
+    contest = game.endgame()
     out = [f"# Briefing for {me['name']} (faction id: {fid}). Turn {s['turn']}, step: {phase}.",
            "Everything below is all you know. Other factions cannot see it.", "", "## Your dossier", dossier(game, fid), "",
            "## Your position",
@@ -73,9 +74,15 @@ def briefing(game, fid, phase):
            f"FacCreds {me['faccreds']}; income {income(me)} a turn. XP {me['xp']:g}. Homeworld {me['homeworld']}. "
            f"Tags: {', '.join(me['tags']) or 'none'}.",
            f"Goal: {json.dumps(me['goal']) if me['goal'] else 'none'}.",
-           f"Your Turn 120 success criteria: {me['success_criteria'] or 'not yet set'}",
+           f"Your {'' if contest else 'Turn 120 '}success criteria: {me['success_criteria'] or 'not yet set'}",
            f"Your opening strategy: {me['strategy'] or 'not yet set'}",
            f"Your standing orders: {json.dumps(me['standing_orders'])}"]
+    if contest:
+        out += ["", "## Notice to all powers", contest["notice"], "", "## Your scoring tests (only you see these)",
+                contest["tests"][fid]]
+        if s["turn"] == contest.get("rethink_turn") and not me.get("rethought"):
+            out.append('You may replace your opening strategy once, during this turn only: add "strategy": "..." to a reply.')
+        out.append("")
     if me.get("moving"):
         out.append(f"You are moving your homeworld: {me['moving']}. You cannot act.")
     if me.get("seizing"):
@@ -134,7 +141,8 @@ def coordinator_state(game):
 def private_strings(game, fid):
     """Text that must never appear in anyone else's briefing."""
     f = game.faction(fid)
-    return [t for t in (f["success_criteria"], f["strategy"], f["memory"]) if t and len(t) > 60]
+    tests = (game.endgame() or {}).get("tests", {}).get(fid)
+    return [t for t in (f["success_criteria"], f["strategy"], f["memory"], tests) if t and len(t) > 60]
 
 
 def check_briefing(game, fid, text):

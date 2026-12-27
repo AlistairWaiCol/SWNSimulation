@@ -39,6 +39,11 @@ class Game:
             raise RuleError("The committed state does not match its fingerprint. Stop: a record was changed.")
         return read_json(path)
 
+    def endgame(self):
+        """The announced contest, if one is on: notice, private tests and rethink turn."""
+        path = self.records / "endgame.json"
+        return read_json(path) if path.exists() else None
+
     # ---- dice -------------------------------------------------------------
     def roll(self, spec, note=""):
         """Roll '2d6+1' and record it. Each roll is reproducible from the turn seed."""

@@ -9,6 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 RUNTIME = ROOT / "runtime"
 EXE = pathlib.Path.home() / ".local" / "bin" / "claude.exe"
 LAST_TURN = 120
+END = pathlib.Path.home() / ".kestrel" / "end.json"  # a drawn final turn, kept away from the project
 # Fixed text: the instruction is visible to faction agents, so it must hold no game information.
 PROMPT = "Run one turn, following CLAUDE.md."
 ALLOWED = ["Agent", "Read", "Glob", "Grep", "Bash(python -m kr:*)", "Edit(./runtime/work/changes.json)"]
@@ -21,6 +22,10 @@ def halted():
 def committed(project):
     pointer = project / "07 - Records" / "CURRENT.json"
     return json.loads(pointer.read_text(encoding="utf-8"))["turn"] if pointer.exists() else -1
+
+
+def last_turn():
+    return min(LAST_TURN, json.loads(END.read_text(encoding="utf-8"))["end_turn"]) if END.exists() else LAST_TURN
 
 
 def one_turn(project, model):
@@ -79,7 +84,9 @@ def main():
             sys.exit("Turn 0 has not run. It starts only with: python run.py --turn-zero")
         wanted = 1
     else:
-        wanted = min(args.turns, LAST_TURN - start)
+        if start >= last_turn():
+            sys.exit(f"The game ended after Turn {start}.")
+        wanted = min(args.turns, last_turn() - start)
     for _ in range(wanted):
         before = committed(project)
         if (RUNTIME / "PAUSE").exists():
@@ -90,6 +97,8 @@ def main():
         if not ok or committed(project) != before + 1:
             sys.exit(f"Stopped: turn {before + 1} was not committed. Run the same command again to resume it.")
         print(f"Turn {before + 1} committed.")
+        if before + 1 == last_turn():
+            print(f"The game has ended after Turn {before + 1}.")
 
 
 if __name__ == "__main__":

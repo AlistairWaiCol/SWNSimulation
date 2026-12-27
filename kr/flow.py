@@ -155,6 +155,10 @@ def send(game, fid, messages):
 
 def remember(game, fid, reply):
     faction = game.faction(fid)
+    contest, plan = game.endgame(), reply.get("strategy")
+    if (contest and game.state["turn"] == contest.get("rethink_turn") and not faction.get("rethought")
+            and isinstance(plan, str) and plan.strip()):
+        faction["strategy"], faction["rethought"] = plan[:4000], True
     if isinstance(reply.get("memory"), str) and reply["memory"].strip():
         faction["memory"] = " ".join(reply["memory"].split()[:1500])
     orders = reply.get("standing_orders")

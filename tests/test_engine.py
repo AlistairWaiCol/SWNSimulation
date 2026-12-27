@@ -35,6 +35,22 @@ class Numbers(Base):
         self.assertEqual(g.roll("3d6"), first)
 
 
+class Contest(Base):
+    def test_notice_is_public_tests_are_private_and_strategy_changes_once(self):
+        g = self.at_turn_one()
+        (g.records / "endgame.json").write_text(json.dumps({
+            "notice": "PRIZE NOTICE", "rethink_turn": 1,
+            "tests": {"red": "RED TEST " * 10, "blue": "BLUE TEST " * 10}}), encoding="utf-8")
+        text = views.briefing(g, "red", "action")
+        self.assertIn("PRIZE NOTICE", text)
+        self.assertIn("RED TEST", text)
+        self.assertNotIn("BLUE TEST", text)
+        self.assertNotIn("Turn 120", text.split("## Your position")[1].split("## Rules")[0])
+        flow.remember(g, "red", {"strategy": "Seize the prize."})
+        flow.remember(g, "red", {"strategy": "Second thoughts."})
+        self.assertEqual(g.faction("red")["strategy"], "Seize the prize.")
+
+
 class Turns(Base):
     def test_turn_zero_commits_declarations_without_actions(self):
         g = self.game()

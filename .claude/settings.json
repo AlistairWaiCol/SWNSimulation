@@ -7,7 +7,8 @@
       "WebFetch",
       "WebSearch",
       "PowerShell",
-      "NotebookEdit"
+      "NotebookEdit",
+      "Read(~/.kestrel/**)"
     ]
   },
   "hooks": {
